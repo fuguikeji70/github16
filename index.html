@@ -1,626 +1,1511 @@
-<html>
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <script src="./skin/vue.global.prod.3.4.27.js"></script>
-    <link rel="stylesheet" href="./skin/style.css">
-    <link rel="stylesheet" href="./skin/style_icon.css">
-    <link rel="stylesheet" href="./skin/index.css">
-    <script src="./skin/nutui.umd.4.3.8.js"></script>
-    <title>聚帆娱乐</title>
-    <meta name="keywords" content="">
-    <meta name="description" content="">
-    <link rel="icon" href="./skin/0544aa35b27947c89122b31183d19d04.png" type="image/png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>金鼎娱乐</title>
+    <meta name="description" content="金鼎娱乐">
+    <meta name="theme-color" content="#08080b">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script>
+        /* 主题先行，避免首屏闪色；同时给开场动画上锁，防止透出页面 */
+        (function () {
+
+            try {
+                var t = localStorage.getItem('mrjlb_theme');
+                if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+            } catch (e) { }
+            try {
+                /* 开场一律先上锁 + 显示「进入」按钮：拿一次手势，音效才播得出来 */
+                document.documentElement.classList.add('intro-lock');
+            } catch (e) { }
+        })();
+    </script>
     <style>
-        .lang_radio {
+        /* ========== 1. 变量与基础 ========== */
+
+        :root {
+            --bg: #08080b;
+            --bg-2: #0e0e13;
+            --card: rgba(255, 255, 255, .038);
+            --card-2: rgba(255, 255, 255, .06);
+            --line: rgba(217, 180, 103, .2);
+            --line-strong: rgba(120, 180, 255, .42);
+            --fg: #f3eee4;
+            --fg-2: #d8d1c4;
+            --muted: #948e83;
+            --gold: #d9b467;
+            --gold-2: #f7e3a8;
+            --gold-3: #a67c2e;
+            --glow: rgba(70, 140, 255, .28);
+            --radius: 20px;
+            --shadow: 0 18px 40px rgba(0, 12, 32, .6);
+        }
+
+        html[data-theme="light"] {
+            --bg: #f7f3ea;
+            --bg-2: #ffffff;
+            --card: rgba(255, 255, 255, .86);
+            --card-2: rgba(255, 255, 255, .95);
+            --line: rgba(52, 120, 230, .2);
+            --line-strong: rgba(52, 120, 230, .42);
+            --fg: #2c2519;
+            --fg-2: #4a4030;
+            --muted: #8d8271;
+            --gold: #a67c2e;
+            --gold-2: #c9a35a;
+            --gold-3: #8a6320;
+            --glow: rgba(60, 140, 255, .2);
+            --shadow: 0 14px 32px rgba(30, 80, 160, .16);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--fg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background .45s ease, color .45s ease;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: 0;
+            cursor: pointer;
+        }
+
+        .icon {
+            width: 1em;
+            height: 1em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: none;
+        }
+
+        .sprite {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        /* ========== 2. 背景光效 ========== */
+
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-layer::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(58% 38% at 50% -10%, rgba(217, 180, 103, .42), transparent 72%),
+                radial-gradient(30% 22% at 50% 0%, rgba(247, 227, 168, .3), transparent 70%),
+                radial-gradient(42% 32% at 100% 10%, rgba(166, 124, 46, .22), transparent 70%),
+                radial-gradient(46% 34% at 0% 68%, rgba(120, 90, 30, .18), transparent 70%),
+                radial-gradient(62% 40% at 50% -8%, var(--glow), transparent 72%),
+                linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 58%, var(--bg) 100%);
+        }
+
+        .bg-layer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(217, 180, 103, .05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(217, 180, 103, .05) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(72% 58% at 50% 16%, #000 0%, transparent 80%);
+            -webkit-mask-image: radial-gradient(72% 58% at 50% 16%, #000 0%, transparent 80%);
+        }
+
+        html[data-theme="light"] .bg-layer::after {
+            opacity: .55;
+        }
+
+        html[data-theme="light"] .bg-layer::before {
+            opacity: .5;
+        }
+
+        html[data-theme="light"] .orb {
+            opacity: .32;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: .68;
+            will-change: transform;
+            animation: drift 22s ease-in-out infinite;
+        }
+
+        .orb.a {
+            width: 220px;
+            height: 220px;
+            top: 2%;
+            left: -80px;
+            background: radial-gradient(circle, rgba(217, 180, 103, .5), transparent 70%);
+            animation-duration: 19s;
+        }
+
+        .orb.b {
+            width: 260px;
+            height: 260px;
+            top: 34%;
+            right: -120px;
+            background: radial-gradient(circle, rgba(180, 138, 60, .46), transparent 70%);
+            animation-duration: 24s;
+            animation-delay: -7s;
+        }
+
+        .orb.c {
+            width: 200px;
+            height: 200px;
+            bottom: 4%;
+            left: 2%;
+            background: radial-gradient(circle, rgba(247, 227, 168, .34), transparent 70%);
+            animation-duration: 28s;
+            animation-delay: -13s;
+        }
+
+        .orb.d {
+            width: 170px;
+            height: 170px;
+            top: 60%;
+            right: 6%;
+            background: radial-gradient(circle, rgba(255, 215, 120, .3), transparent 70%);
+            animation-duration: 21s;
+            animation-delay: -3s;
+        }
+
+        /* 动态漂移 + 呼吸缩放 */
+        @keyframes drift {
+            0% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+
+            25% {
+                transform: translate3d(46px, -54px, 0) scale(1.18);
+            }
+
+            50% {
+                transform: translate3d(-30px, -96px, 0) scale(1.05);
+            }
+
+            75% {
+                transform: translate3d(-56px, -30px, 0) scale(1.22);
+            }
+
+            100% {
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        /* ========== 3. 页面骨架 ========== */
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 0 20px 80px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .desktop-message {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            background:
+                radial-gradient(60% 40% at 50% 20%, rgba(217, 180, 103, .12), transparent 70%),
+                var(--bg);
+        }
+
+        .desktop-card {
+            max-width: 360px;
+            padding: 32px 26px;
+            border-radius: 22px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        .desktop-card .logo {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            border: 1px solid var(--line-strong);
+            object-fit: cover;
+        }
+
+        .desktop-card h2 {
+            font-size: 18px;
+            letter-spacing: .04em;
+            margin-bottom: 6px;
+        }
+
+        .desktop-card p {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            color: #2a2110;
+            background: linear-gradient(135deg, var(--gold-2), var(--gold));
+            box-shadow: 0 10px 24px rgba(217, 180, 103, .22);
+            transition: transform .18s ease, filter .18s ease;
+        }
+
+        .btn:active {
+            transform: scale(.97);
+            filter: brightness(.96);
+        }
+
+        /* ========== 3.5 开场动画（坠落爆炸 · 金色） ========== */
+
+        html.intro-lock body {
+            overflow: hidden;
+        }
+
+        .intro {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            contain: paint;
+            background:
+                radial-gradient(58% 50% at 50% 46%, #16120a 0%, #08080b 70%),
+                #08080b;
+            transition: opacity .5s ease, visibility .5s;
+        }
+
+        .intro.done {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .intro-fx {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .intro-flash {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 250, 235, .95), rgba(255, 214, 140, .55) 34%, transparent 68%);
+        }
+
+        .intro-flash.on {
+            animation: flashBurst .55s ease-out forwards;
+        }
+
+        @keyframes flashBurst {
+            0% {
+                opacity: 0;
+                transform: scale(.6);
+            }
+
+            25% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.5);
+            }
+        }
+
+        .intro-zoom {
+            position: relative;
+            z-index: 3;
+            display: grid;
+            place-items: center;
+            animation: zoomOut 3.4s cubic-bezier(.3, .7, .2, 1) forwards;
+        }
+
+        @keyframes zoomOut {
+
+            0%,
+            66% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(2.9);
+                opacity: 0;
+            }
+        }
+
+        .intro-title {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            filter: drop-shadow(0 0 26px rgba(217, 180, 103, .35));
+        }
+
+        .intro-line {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            white-space: nowrap;
+            font-size: clamp(34px, 11vw, 56px);
+        }
+
+        .intro-line.l3 {
+            font-size: clamp(24px, 7.6vw, 38px);
+            letter-spacing: .06em;
+        }
+
+        .intro-g {
+            display: inline-block;
+            font-size: 1em;
+            line-height: 1.1;
+            font-weight: 800;
+            opacity: 0;
+            will-change: transform, opacity;
+            background: linear-gradient(180deg, #fff8e2 0%, #f3d89a 34%, #c79b45 66%, #ffeec2 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* ========== 4. 顶栏 ========== */
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 16px 0 4px;
+            font-size: 11.5px;
+            color: var(--muted);
+        }
+
+        .clock {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .14em;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--gold);
+            font-size: 15px;
+            transition: transform .2s ease, border-color .2s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(.92);
+            border-color: var(--line-strong);
+        }
+
+        .icon-btn .moon,
+        html[data-theme="light"] .icon-btn .sun {
             display: none;
         }
 
-        .lang_radio_img {
-            vertical-align: unset !important;
-            width: 13px !important;
-            height: 13px !important;
-            margin-top: 0px !important;
-            cursor: pointer;
-            margin-right: 3px !important;
-            margin-top: 4px !important;
-            display: inline;
-            min-height: unset !important;
-            min-width: unset !important;
-        }
-    </style>
-    <style>
-        .marquee-container {
-            width: 100%;
-            /* 根据需要调整宽度 */
-            overflow: hidden;
-            /* 隐藏超出部分 */
-            white-space: nowrap;
-            /* 不换行 */
-            box-sizing: border-box;
-            position: relative;
+        html[data-theme="light"] .icon-btn .moon {
+            display: block;
         }
 
-        .marquee {
-            display: inline-block;
-            padding-left: 10%;
-            /* 开始位置在右侧 */
-            animation: marquee 25s linear infinite;
-            /* 动画效果 */
+        /* ========== 5. 头部 ========== */
+
+        .hero {
+            text-align: center;
+            padding: 8px 0 2px;
+        }
+
+        .avatar-wrap {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 4px auto 16px;
+        }
+
+        .avatar-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -24px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(247, 227, 168, .22), transparent 66%);
+            filter: blur(8px);
+            animation: breathe 4.6s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                opacity: .5;
+                transform: scale(.94);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        .avatar-ring {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+        }
+
+        .avatar-ring::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(247, 227, 168, .08), var(--gold-2), var(--gold-3), rgba(247, 227, 168, .08), var(--gold-2));
+            animation: spin 9s linear infinite;
+        }
+
+        .avatar-ring::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: var(--bg);
+        }
+
+        .avatar-ring img {
+            position: absolute;
+            inset: 4px;
+            width: calc(100% - 8px);
+            height: calc(100% - 8px);
+            border-radius: 50%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .brand {
+            font-size: 31px;
+            line-height: 1.2;
+            letter-spacing: .16em;
+            text-indent: .16em;
+            font-weight: 700;
+            background: linear-gradient(100deg, var(--gold-3) 0%, var(--gold-2) 26%, #fffaf0 42%, var(--gold-2) 58%, var(--gold-3) 100%);
+            background-size: 250% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 7s linear infinite;
+        }
+
+        html[data-theme="light"] .brand {
+            background: linear-gradient(100deg, #8a6320 0%, #c9a35a 26%, #7a5a18 42%, #c9a35a 58%, #8a6320 100%);
+            background-size: 250% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: -250% 0;
+            }
+        }
+
+        .slogan {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 12px;
+            font-size: 12px;
+            letter-spacing: .34em;
+            text-indent: .34em;
+            color: var(--muted);
+        }
+
+        .slogan::before,
+        .slogan::after {
+            content: '';
+            width: 38px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--line-strong));
+        }
+
+        .slogan::after {
+            background: linear-gradient(90deg, var(--line-strong), transparent);
+        }
+
+        /* 房间号看板 */
+        .room-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 18px;
+            padding: 8px 10px 8px 16px;
+            border-radius: 16px;
+            border: 1px dashed var(--line-strong);
+            background:
+                radial-gradient(80% 150% at 50% 0%, rgba(247, 227, 168, .15), transparent 70%),
+                var(--card);
+            box-shadow: inset 0 0 26px rgba(217, 180, 103, .07);
+        }
+
+        .room-label {
+            font-size: 10.5px;
+            letter-spacing: .26em;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .room-value {
+            flex: 1;
+            text-align: center;
+            font-size: 36px;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: .06em;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(96deg, var(--gold-3), var(--gold-2) 28%, #fffaf0 48%, var(--gold-2) 68%, var(--gold-3));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 22px rgba(247, 227, 168, .4);
+        }
+
+        html[data-theme="light"] .room-value {
+            background: linear-gradient(96deg, #8a6320, #c9a35a 30%, #7a5a18 52%, #c9a35a 72%, #8a6320);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: none;
+        }
+
+        .room-copy {
+            flex: none;
+            min-width: 62px;
+            height: 34px;
+            padding: 0 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .06em;
+            line-height: 1;
+            color: #2a2110;
+            background: linear-gradient(135deg, var(--gold-2), var(--gold));
+            box-shadow: 0 6px 16px rgba(217, 180, 103, .28);
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .room-copy:active {
+            transform: scale(.92);
+            filter: brightness(.95);
+        }
+
+        /* ========== 6. 分区标题 ========== */
+
+        .sec-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 22px 0 12px;
+        }
+
+        .sec-head h2 {
+            position: relative;
+            padding-left: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: .04em;
+        }
+
+        .sec-head h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 16px;
+            border-radius: 2px;
+            background: linear-gradient(180deg, var(--gold-2), var(--gold-3));
+        }
+
+        /* ========== 7. 入口卡片 ========== */
+
+        .nav-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .entry {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            background:
+                linear-gradient(160deg, rgba(217, 180, 103, .07), transparent 55%),
+                var(--card);
+            overflow: hidden;
+            transition: transform .22s cubic-bezier(.2, .8, .2, 1), border-color .22s ease, box-shadow .22s ease;
+        }
+
+        .entry::after {
+            content: '';
+            position: absolute;
+            top: -10%;
+            bottom: -10%;
+            left: -60%;
+            width: 44%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .13), transparent);
+            transform: skewX(-18deg);
+            opacity: 0;
+            transition: left .75s ease, opacity .3s ease;
+        }
+
+        @media (hover: hover) {
+            .entry:hover {
+                transform: translateY(-4px);
+                border-color: var(--line-strong);
+                box-shadow: 0 16px 34px rgba(0, 0, 0, .42);
+            }
+
+            .entry:hover::after {
+                left: 130%;
+                opacity: 1;
+            }
+        }
+
+        .entry:active {
+            transform: scale(.975);
+        }
+
+        .entry-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        .entry-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            font-size: 23px;
+            color: var(--gold-2);
+            background: linear-gradient(150deg, rgba(217, 180, 103, .18), rgba(217, 180, 103, .05));
+            border: 1px solid var(--line);
+        }
+
+        html[data-theme="light"] .entry-icon {
+            color: var(--gold-3);
+        }
+
+        .entry-idx {
+            font-size: 10px;
+            letter-spacing: .18em;
+            color: var(--muted);
+            opacity: .7;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .entry-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: .03em;
+        }
+
+        .entry-arrow {
+            position: absolute;
+            right: 16px;
+            bottom: 18px;
+            font-size: 13px;
+            color: var(--gold);
+            opacity: .5;
+        }
+
+        /* ========== 8. 页脚 ========== */
+
+        footer {
+            margin-top: auto;
+            padding-top: 30px;
+            text-align: center;
+        }
+
+        .foot-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .foot-line::before,
+        .foot-line::after {
+            content: '';
+            flex: 1;
+            max-width: 90px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--line));
+        }
+
+        .foot-line::after {
+            background: linear-gradient(90deg, var(--line), transparent);
+        }
+
+        .foot-line .mark {
+            width: 6px;
+            height: 6px;
+            transform: rotate(45deg);
+            background: var(--gold);
+            opacity: .5;
+        }
+
+        footer p {
+            font-size: 11.5px;
+            letter-spacing: .06em;
+            color: var(--muted);
+        }
+
+        /* ========== 9. 提示 ========== */
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 100px;
+            z-index: 300;
+            transform: translate(-50%, 10px);
+            max-width: 82vw;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            color: var(--fg);
+            background: rgba(24, 22, 18, .95);
+            border: 1px solid var(--line-strong);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+            white-space: nowrap;
+        }
+
+        html[data-theme="light"] .toast {
+            color: #2c2519;
+            background: rgba(255, 253, 248, .97);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* ========== 10. 入场动画 ========== */
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none;
+            transition: opacity .75s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .75s cubic-bezier(.2, .7, .2, 1) var(--d, 0s);
+        }
+
+        /* ========== 11. 滚动公告 ========== */
+
+        .notice {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            overflow: hidden;
+        }
+
+        .notice-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex: none;
+            font-size: 11px;
+            color: var(--gold);
+            padding-right: 10px;
+            border-right: 1px solid var(--line);
+        }
+
+        .notice-viewport {
+            flex: 1;
+            overflow: hidden;
+            min-width: 0;
+            -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+        }
+
+        .notice-track {
+            display: flex;
+            width: max-content;
+            animation: marquee 26s linear infinite;
+        }
+
+        .notice:hover .notice-track {
+            animation-play-state: paused;
+        }
+
+        .notice-half {
+            display: flex;
+            gap: 34px;
+            padding-right: 34px;
+        }
+
+        .notice-item {
+            font-size: 11.5px;
+            color: var(--fg-2);
+            white-space: nowrap;
+            opacity: .85;
         }
 
         @keyframes marquee {
+            to {
+                transform: translate3d(-50%, 0, 0);
+            }
+        }
+
+        /* ========== 12. 右下漂浮按钮 ========== */
+
+        .fab {
+            position: fixed;
+            right: 18px;
+            bottom: 24px;
+            z-index: 80;
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            font-size: 22px;
+            color: #2a2110;
+            background: linear-gradient(135deg, var(--gold-2), var(--gold));
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 250, 240, .35);
+            transition: transform .2s ease, filter .2s ease;
+        }
+
+        .fab:active {
+            transform: scale(.92);
+            filter: brightness(.96);
+        }
+
+        .fab::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1px solid var(--gold-2);
+            animation: fabPulse 2.8s ease-out infinite;
+        }
+
+        @keyframes fabPulse {
             0% {
-                transform: translateX(0);
-                /* 初始位置 */
+                transform: scale(1);
+                opacity: .55;
             }
+
+            70% {
+                transform: scale(1.55);
+                opacity: 0;
+            }
+
             100% {
-                transform: translateX(-100%);
-                /* 结束位置 */
+                opacity: 0;
             }
         }
-    </style>
-    <style>
-        .responsive-img {
-            max-width: 100%;
-            /* 最大宽度为100% */
-            height: auto;
-            /* 高度自动调整 */
+
+        /* ========== 13. 响应式 ========== */
+
+        @media (min-width: 768px) {
+            .desktop-message {
+                display: flex;
+            }
+
+            .page {
+                display: none;
+            }
+
+            html.force-mobile .desktop-message {
+                display: none;
+            }
+
+            html.force-mobile .page {
+                display: flex;
+            }
         }
-.download-text {
-    /* 字体加粗，增强视觉效果 */
-    font-weight: bold;
-    /* 背景使用红色渐变 */
-    background: linear-gradient(90deg, #59ff00, #ff2600);
-    /* 将背景裁剪为文字形状 */
-    -webkit-background-clip: text;
-    background-clip: text;
-    /* 文字颜色设为透明，显示背景渐变 */
-    color: transparent;
-    /* 确保文字正确显示 */
-    display: inline-block;
-}
+
+        @media (max-width: 359px) {
+            .brand {
+                font-size: 26px;
+            }
+
+            .room-value {
+                font-size: 28px;
+            }
+
+            .room-card {
+                padding: 8px 8px 8px 12px;
+            }
+
+            .room-label {
+                font-size: 9.5px;
+                letter-spacing: .16em;
+            }
+
+            .nav-container {
+                gap: 12px;
+            }
+
+            .entry {
+                padding: 16px 14px;
+                gap: 12px;
+            }
+
+            .entry-icon {
+                width: 42px;
+                height: 42px;
+                font-size: 21px;
+            }
+
+            .entry-title {
+                font-size: 15px;
+            }
+        }
+
+        
+        .room-code {
+            font-size: 15px !important;
+            letter-spacing: .02em !important;
+            font-weight: 700;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        .room-card-code .room-label {
+            flex: 0 0 auto;
+        }
+
+        .nav-container {
+            display: block;
+        }
+
+        .dl-bar {
+            display: flex;
+            grid-column: 1 / -1;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            height: 58px;
+            padding: 0 18px;
+            border-radius: 14px;
+            background: linear-gradient(100deg, var(--gold-3) 0%, var(--gold-2) 40%, var(--gold) 62%, var(--gold-3) 100%);
+            color: #2a2110;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-decoration: none;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .45);
+        }
+
+        .dl-bar:active {
+            filter: brightness(.94);
+        }
+
+        .dl-bar-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .dl-bar-text {
+            flex: 1;
+            white-space: nowrap;
+            text-align: center;
+            text-indent: .08em;
+        }
+
+        .dl-bar-arrow {
+            width: 18px;
+            height: 18px;
+            opacity: .7;
+        }
 
     </style>
 </head>
 
 <body>
-    <div id="app" class="page" data-v-app="">
-        <div class="page-cont">
-            <div class="head-bar">
-            </div>
+    <noscript>
+        <style>
+            .intro {
+                display: none;
+            }
 
-            <img src="./skin/lb.png" class="responsive-img">
+            html.intro-lock body {
+                overflow: auto;
+            }
+        </style>
+    </noscript>
 
-            <div class="cont-box" style="margin-top: -18px;">
-
-                <div class="notice-bar">
-                    <img class="img" src="./skin/icon1.png">
-                    <div class="msg-bar">
-                        <div class="marquee-container">
-                            <div class="marquee">
-                                欢迎来到聚帆娱乐，本平台已上押至官方，请各位老板放心娱乐，在本平台如发生不下分，卡回款，请及时联系本网页在线客服，会及时处理！
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="app-box">
-                    <a href="javascript:;">
-              <img src="./skin/03e415ea274147be9de036e938fc02158.png">
-            </a>
-                    <a href="javascript:;">
-              <img src="./skin/6ee70038418c4a5c951fca66db9ed086.png">
-            </a>
-                    <a href="javascript:;">
-               <img src="./skin/2416b90c812b4668aec2cea16b114e6c.png">
-              </a>
-                    <a href="javascript:;">
-               <img src="./skin/6af43908668440ee8ff2eaa9f82d08a3.png">
-            </a>
-                </div>
-                <div class="pay-box">
-                    <img src="./skin/img1.png">
-                </div>
-                <div class="app-list">
-
-                    <div class="app-item">
-                        <div class="info-box">
-                            <div class="app-icon">
-                                <img src="./static/upload/image/20250327/17430652447927361.png" alt="">
-                            </div>
-                            <div class="app-info">
-                                <div class="top-info">
-                                    <div class="info">
-                                        <div class="name">
-                                            名爵 APP
-                                        </div>
-                                        <div class="link">
-                                        <div class="name">
-                                            房间:010002
-                                        </div>
-                                            <a href="javascript:;">
-                          赔率9.7 反水280
-
-                        </a>
-                                            <a href="javascript:;">
-                            
-
-                            
-                          </a>
-                                            <a href="javascript:;">
-                          
-                        </a>
-                                        </div>
-                                    </div>
-                                    <a class="active" href="22.html">
-                      <img src="./skin/img2.png" alt="">
-                    </a>
-                                </div>
-                                <div class="label-list">
-                                    <a href="javascript:;" class="label">
-                      澳洲5/10
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速赛车
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速飞艇
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速时时彩
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      重庆时时彩
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      幸运飞艇
-                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-box">
-                            <a class="btn" href="#" id="link18">
-                  <img src="./skin/icon6.png">
-                  <span class="download-text">
-                    下载APP
-                  </span>
-                </a>
-                            <a class="btn" href="#" id="kefu18">
-                  <img src="./skin/icon7.png">
-                  <span>
-                    在线客服  
-                  </span>
-                </a>
-                        </div>
-                    </div>
-                    <div id="aaa18" style="display: none;">
-                        <view class="nut-overlay" style="transition-duration: 0.3s; z-index: 2001;"></view>
-                        <view class="nut-popup nut-popup--center" style="z-index: 2009; transition-duration: 0.3s;">
-                            <div class="dailog-popup download">
-                                <div class="close" id="guanbi18"></div>
-                                <div class="title"></div>
-                                <div class="line"></div>
-                                <div class="btn-list"><a class="btn" href="tzmjxz.html"><img src="./images/icon9.png" alt=""><span>  名爵 APP安卓官方下载</span></a><a class="btn" href="https://bv02.cc/mjpg1xz.html"><img src="./images/icon9.png" alt=""><span>  名爵 APP苹果直装下载</span></a><a class="btn" href="https://mjweb70.xyz/"><img src="./images/icon10.png" alt=""><span>  名爵H5登录</span></a>
-                                    <a class="btn" id="apppg18"><img src="./images/icon11.png" alt=""><span>  名爵苹果教程</span></a><a class="btn" id="anzhuo18"><img src="./images/icon11.png" alt=""><span>  名爵安卓教程</span></a></div>
-                            </div>
-                        </view>
-                    </div>
-                    <script>
-                        const link18 = document.getElementById('link18');
-                        const aaa18 = document.getElementById('aaa18');
-                        link18.addEventListener('click', function(event) {
-                            event.preventDefault();
-                            aaa18.style.display = 'block';
-                        });
-                        const closeButton18 = document.getElementById('guanbi18');
-                        const content18 = document.getElementById('aaa18');
-                        closeButton18.addEventListener('click', function() {
-                            content18.style.display = 'none';
-                        });
-                    </script>
-                    <div id="kefudiv18" style="display: none;">
-                        <view class="nut-overlay" style="transition-duration: 0.3s; z-index: 2008;"></view>
-                        <view class="nut-popup nut-popup--center" style="z-index: 2009; transition-duration: 0.3s;">
-                            <div class="dailog-popup kf" style="background: url(./skin/bg4s.png) 0% 0% / 100% 100% no-repeat; position: relative;">
-                                <div class="close" id="guanbib18"></div>
-                                <div class="title"></div>
-                                <div class="line"></div>
-                                <div class="kf-list"><a class="kf-item" href="" target="_blank"><img class="icon1" src="./skin/0544aa35b27947c89122b31183d19d04.png" alt=""><div class="cont"><p class="name">复制安全码</p><p class="desc">快速、便捷、及时提供沟通～</p></div><img class="icon2" src="./skin/icon14.png" alt=""></a>
-                                    <a class="kf-item" href="javascript:;"><img class="icon1" src="./skin/qq.png" alt="">
-                                        <div class="cont">
-                                            <p class="name">QQ：</p>
-                                            <p class="desc">一对一沟通高效解决问题～</p>
-                                        </div><img class="icon2" src="./skin/icon15.png"></a>
-                                </div>
-                            </div>
-                        </view>
-                    </div>
-                    <script>
-                        const kefu18 = document.getElementById('kefu18');
-                        const kefudiv18 = document.getElementById('kefudiv18');
-                        if (kefu18) {
-                            kefu18.addEventListener('click', function(event) {
-                                event.preventDefault();
-                                // 跳转到百度
-                                window.location.href = 'https://tawk.to/chat/68cf125964b9ae19220bba32/1j5kdvcdm';
-                            });
-                        }
-                    </script>
-                    <div class="app-item">
-                        <div class="info-box">
-                            <div class="app-icon">
-                                <img src="./static/upload/image/20250327/17430652447927361.png" alt="">
-                            </div>
-                            <div class="app-info">
-                                <div class="top-info">
-                                    <div class="info">
-                                        <div class="name">
-                                            房间:010002
-                                        </div>
-                                        <div class="link">
-                                            <a href="javascript:;">
-                          网页登录会自动申请房间哟
-                        
-                        </a>
-                                            <a href="javascript:;">
-                          
-                        </a>
-                                        </div>
-                                    </div>
-                                                                        <a class="active" href="22.html">
-                      <img src="./skin/img2.png" alt="">
-                                </div>
-                                <div class="label-list">
-                                    <a href="javascript:;" class="label">
-                      澳洲5/10
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速赛车
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速飞艇
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速时时彩
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      重庆时时彩
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      幸运飞艇
-                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-box">
-                            <a class="btn" href="index.html#" id="link19">
-                  <img src="./skin/icon6.png">
-                  <span class="download-text">
-                    网页登录直通
-                  </span>
-                </a>
-                            <a class="btn" href="index.html#" id="kefu19">
-                  <img src="./skin/icon7.png">
-                  <span>
-                    在线客服
-                  </span>
-                </a>
-                        </div>
-                    </div>
-                    <div id="aaa19" style="display: none;">
-                        <view class="nut-overlay" style="transition-duration: 0.3s; z-index: 2001;"></view>
-                        <view class="nut-popup nut-popup--center" style="z-index: 2009; transition-duration: 0.3s;">
-                            <div class="dailog-popup download">
-                                <div class="close" id="guanbi19"></div>
-                                <div class="title"></div>
-                                <div class="line"></div>
-                                <div class="btn-list"><a class="btn" href="https://tremnbbzanuhbgvdc23.com"><img src="./images/icon9.png" alt=""><span>  BV APP苹果官方下载</span></a><a class="btn" href="https://reed.pingnan.net/Dos/d/c/qjedSwu8LweKGNLK"><img src="./images/icon10.png" alt=""><span>  BV APP安卓官方下载</span></a>
-                                    <a
-                                        class="btn" id="apppg19"><img src="./images/icon11.png" alt=""><span>  BV APP苹果安装教程</span></a><a class="btn" id="anzhuo19"><img src="./images/icon11.png" alt=""><span>  BV APP安卓安装教程</span></a></div>
-                            </div>
-                        </view>
-                    </div>
-                    <script>
-                        const link19 = document.getElementById('link19');
-                        if (link19) {
-                            link19.addEventListener('click', function(event) {
-                                event.preventDefault();
-                                // 跳转到百度
-                                window.location.href = 'https://www.mjweb109.xyz?roomNum=010002';
-                            });
-                        }
-                    </script>
-                    <div id="kefudiv19" style="display: none;">
-                        <view class="nut-overlay" style="transition-duration: 0.3s; z-index: 2008;"></view>
-                        <view class="nut-popup nut-popup--center" style="z-index: 2009; transition-duration: 0.3s;">
-                            <div class="dailog-popup kf" style="background: url(./skin/bg4s.png) 0% 0% / 100% 100% no-repeat; position: relative;">
-                                <div class="close" id="guanbib19"></div>
-                                <div class="title"></div>
-                                <div class="line"></div>
-                                <div class="kf-list"><a class="kf-item" href="https://tawk.to/chat/6817be2eee59f1190ddaf984/1iqebtqmu" target="_blank"><img class="icon1" src="./skin/0544aa35b27947c89122b31183d19d04.png" alt=""><div class="cont"><p class="name">在线客服</p><p class="desc">快速、便捷、及时提供沟通～</p></div><img class="icon2" src="skin/icon14.png" alt=""></a>
-                                    <a
-                                        class="kf-item" href="javascript:;"><img class="icon1" src="./skin/2a33227e485644ec9c723710b4847416.png" alt="">
-                                        <div class="cont">
-                                            <p class="name"></p>
-                                            <p class="desc">一对一沟通高效解决问题～</p>
-                                        </div><img class="icon2" src="skin/icon15.png"></a>
-                                </div>
-                            </div>
-                            
-                        </view>
-                        
-                    </div>
-                    <script>
-                        const kefu19 = document.getElementById('kefu19');
-                        if (kefu19) {
-                            kefu19.addEventListener('click', function(event) {
-                                event.preventDefault();
-                                // 跳转到百度
-                                window.location.href = 'https://www.mjweb109.xyz?roomNum=010002';
-                            });
-                        }
-                    </script>
-
-
-                    <div class="app-item">
-                        <div class="info-box">
-                            <div class="app-icon">
-                                <img src="./static/upload/image/20250327/1743067973965241.png" alt="">
-                            </div>
-                            <div class="app-info">
-                                <div class="top-info">
-                                    <div class="info">
-                                        <div class="name">
-                                            168 开奖网
-                                        </div>
-                                        <div class="link">
-                                            <a href="javascript:;">
-                          
-                        </a>
-                                            <a href="javascript:;">
-                          
-                        </a>
-                                        </div>
-                                    </div>
-                                    <a class="active" href="22.html">
-                      <img src="./skin/img2.png" alt="">
-                    </a>
-                                </div>
-                                <div class="label-list">
-                                    <a href="javascript:;" class="label">
-                      澳洲5/10
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速赛车
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速飞艇
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      极速时时彩
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      重庆时时彩
-                    </a>
-                                    <a href="javascript:;" class="label">
-                      幸运飞艇
-                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="btn-box">
-                            <a class="btn" href="#" id="link21">
-                  <img src="./skin/icon6.png">
-                  <span>
-                    下载APP
-                  </span>
-                </a>
-                            <a class="btn" href="#" id="kefu21">
-                  <img src="./skin/icon7.png">
-                  <span>
-                    在线客服
-                  </span>
-                </a>
-                        </div>
-                    </div>
-                    <div id="aaa21" style="display: none;">
-                        <view class="nut-overlay" style="transition-duration: 0.3s; z-index: 2001;"></view>
-                        <view class="nut-popup nut-popup--center" style="z-index: 2009; transition-duration: 0.3s;">
-                            <div class="dailog-popup download">
-                                <div class="close" id="guanbi21"></div>
-                                <div class="title"></div>
-                                <div class="line"></div>
-                                <div class="btn-list"><a class="btn" href="https://1689437.com/"><img src="./images/icon9.png" alt=""><span>  168 开奖网苹果官方下载</span></a><a class="btn" href="https://1689437.com/"><img src="./images/icon10.png" alt=""><span>  168 开奖网安卓官方下载</span></a>
-                                    <a class="btn" id="apppg21"><img src="./images/icon11.png" alt=""><span>  168 开奖网苹果安装教程</span></a><a class="btn" id="anzhuo21"><img src="./images/icon11.png" alt=""><span>  168 开奖网安卓安装教程</span></a></div>
-                            </div>
-                        </view>
-                    </div>
-                    <script>
-                        const link21 = document.getElementById('link21');
-                        const aaa21 = document.getElementById('aaa21');
-                        link21.addEventListener('click', function(event) {
-                            event.preventDefault();
-                            aaa21.style.display = 'block';
-                        });
-                        const closeButton21 = document.getElementById('guanbi21');
-                        const content21 = document.getElementById('aaa21');
-                        closeButton21.addEventListener('click', function() {
-                            content21.style.display = 'none';
-                        });
-                    </script>
-                    <div id="kefudiv21" style="display: none;">
-                        <view class="nut-overlay" style="transition-duration: 0.3s; z-index: 2008;"></view>
-                        <view class="nut-popup nut-popup--center" style="z-index: 2009; transition-duration: 0.3s;">
-                            <div class="dailog-popup kf" style="background: url(./skin/bg4s.png) 0% 0% / 100% 100% no-repeat; position: relative;">
-                                <div class="close" id="guanbib21"></div>
-                                <div class="title"></div>
-                                <div class="line"></div>
-                                <div class="kf-list"><a class="kf-item" href="https://w1011.ttkefu.com/k/linkurl/?t=1I8HJH5" target="_blank"><img class="icon1" src="./skin/0544aa35b27947c89122b31183d19d04.png" alt=""><div class="cont"><p class="name">在线客服</p><p class="desc">快速、便捷、及时提供沟通～</p></div><img class="icon2" src="./skin/icon14.png" alt=""></a>
-                                    <a class="kf-item" href="javascript:;"><img class="icon1" src="./skin/qq.png" alt="">
-                                        <div class="cont">
-                                            <p class="name">QQ：</p>
-                                            <p class="desc">一对一沟通高效解决问题～</p>
-                                        </div><img class="icon2" src="./skin/icon15.png"></a>
-                                </div>
-                            </div>
-                        </view>
-                    </div>
-                    <script>
-                        const kefu21 = document.getElementById('kefu21');
-                        const kefudiv21 = document.getElementById('kefudiv21');
-                        if (kefu21) {
-                            kefu21.addEventListener('click', function(event) {
-                                event.preventDefault();
-                                // 跳转到百度
-                                window.location.href = 'https://tawk.to/chat/68cf125964b9ae19220bba32/1j5kdvcdm';
-                            });
-                        }
-                    </script>
-
-                </div>
-            </div>
-        </div>
-        <div class="course-dialog show" id="dialog" style="display: none;">
-            <div id="dialogBg" class="bg"></div>
-            <div id="dialogCentera" class="center">
-                <div class="line"></div>
-                <div class="imgModel" id="iosImg">
-                    <div class="teachTitle">苹果安装教程</div><img src="./skin/783d34c4e5fd44b5837e74c2a67fb248.png"></div>
-            </div>
-        </div>
-        <div class="course-dialog show" id="dialogAn" style="display: none;">
-            <div id="dialogBg" class="bg"></div>
-            <div id="dialogCenter" class="center">
-                <div class="line"></div>
-                <div class="imgModel" id="iosImg">
-                    <div class="teachTitle">安卓安装教程</div><img src="./skin/f360cbbdcbd44c33947db87fcad1b210.png"></div>
+    <!-- ===== 开场动画：坠落爆炸 ===== -->
+    <div class="intro" id="intro" aria-hidden="true">
+        <canvas class="intro-fx"></canvas>
+        <span class="intro-flash"></span>
+        <div class="intro-zoom">
+            <div class="intro-title">
+                <div class="intro-line l1"><span class="intro-g">奥</span><span class="intro-g">比</span><span class="intro-g">岛</span><span class="intro-g">·</span><span class="intro-g">兴</span><span class="intro-g">盛</span></div>
+                <div class="intro-line l2"><span class="intro-g">金</span><span class="intro-g">鼎</span><span class="intro-g">娱</span><span class="intro-g">乐</span></div>
             </div>
         </div>
     </div>
+
+    <!-- ===== 图标 ===== -->
+    <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="i-globe" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.7 2.8 2.7 15.2 0 18M12 3C9.3 5.8 9.3 18.2 12 21" />
+        </symbol>
+        <symbol id="i-apple" viewBox="0 0 24 24">
+            <path d="M15.6 8.4c-1 0-1.9.4-2.6.9-.4.3-.9.3-1.3 0-.7-.5-1.6-.9-2.6-.9C6.8 8.4 5 10.5 5 13.4c0 3.5 2.4 7.1 4.9 7.1 1 0 1.5-.5 2.1-.5s1.1.5 2.1.5c2.5 0 4.9-3.6 4.9-7.1 0-2.9-1.8-5-4.4-5Z" />
+            <path d="M12.4 8.1c.2-1.6 1.2-2.7 2.6-3.2" />
+        </symbol>
+        <symbol id="i-android" viewBox="0 0 24 24">
+            <path d="M7.2 10.4h9.6v6.4a2 2 0 0 1-2 2H9.2a2 2 0 0 1-2-2z" />
+            <path d="M7.2 10.4a4.8 4.8 0 0 1 9.6 0" />
+            <path d="M8.4 5.2 10 7.9M15.6 5.2 14 7.9" />
+            <path d="M7.2 12.2 4.9 13.9M16.8 12.2 19.1 13.9" />
+            <circle cx="9.9" cy="8.6" r=".55" fill="currentColor" stroke="none" />
+            <circle cx="14.1" cy="8.6" r=".55" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="i-download" viewBox="0 0 24 24">
+            <path d="M12 3.8v10.4m0 0 3.6-3.6M12 14.2 8.4 10.6" />
+            <path d="M5 17.4V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.6" />
+        </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="11.4" height="11.4" rx="2.6" />
+            <path d="M6.6 15H6a2 2 0 0 1-2-2V5.8a2 2 0 0 1 2-2h7.2a2 2 0 0 1 2 2v.6" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.5 1.5M18.1 18.1l1.5 1.5M2.6 12h2.2M19.2 12h2.2M4.4 19.6l1.5-1.5M18.1 5.9l1.5-1.5" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+            <path d="M20 14.6A8.5 8.5 0 0 1 9.4 4 8.5 8.5 0 1 0 20 14.6Z" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24">
+            <path d="M9.5 5.5 16 12l-6.5 6.5" />
+        </symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24">
+            <path d="M18 8.4a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" />
+            <path d="M10.4 19.6a2 2 0 0 0 3.2 0" />
+        </symbol>
+        <symbol id="i-external" viewBox="0 0 24 24">
+            <path d="M14 4h6v6M20 4l-8.5 8.5" />
+            <path d="M18 14.2v4.3a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2h4.3" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+            <rect x="6" y="2.6" width="12" height="18.8" rx="3" />
+            <path d="M10.6 5.6h2.8M12 18.2h.01" />
+        </symbol>
+    </svg>
+
+    <!-- ===== 电脑端提示 ===== -->
+    <div class="desktop-message" id="desktopMessage">
+        <div class="desktop-card">
+            <img src="icons/wucai.jpg" alt="金鼎娱乐" class="logo">
+            <h2>请使用手机访问本页面</h2>
+            <p>此导航页专为移动设备优化，请在手机浏览器中打开。</p>
+            <button class="btn" id="forceMobile">继续在电脑上浏览</button>
+        </div>
+    </div>
+
+    <!-- ===== 背景 ===== -->
+    <div class="bg-layer" aria-hidden="true">
+        <span class="orb a"></span>
+        <span class="orb b"></span>
+        <span class="orb c"></span>
+        <span class="orb d"></span>
+    </div>
+
+    <!-- ===== 页面 ===== -->
+    <div class="page">
+        <div class="topbar">
+            <span class="clock" id="clock">--:--</span>
+            <button class="icon-btn" id="themeBtn" aria-label="切换主题" title="切换主题">
+                <svg class="icon sun"><use href="#i-sun" /></svg>
+                <svg class="icon moon"><use href="#i-moon" /></svg>
+            </button>
+        </div>
+
+        <header class="hero">
+            <div class="avatar-wrap">
+                <div class="avatar-ring">
+                    <img src="icons/wucai.jpg" alt="金鼎娱乐">
+                </div>
+            </div>
+            <h1 class="brand">金鼎娱乐</h1>
+            <p class="slogan">十一年 · 信誉常在</p>
+
+            <div class="room-card reveal" style="--d:.06s">
+                <span class="room-label">房间号</span>
+                <b class="room-value">604068</b>
+                <button class="room-copy" data-copy="604068" aria-label="复制房间号" title="复制房间号">复制</button>
+            </div>
+
+            <div class="room-card room-card-code reveal" style="--d:.1s">
+                <span class="room-label">安全码</span>
+                <b class="room-value room-code">Y4LeB3SyHKtkkvb1</b>
+                <button class="room-copy" data-copy="Y4LeB3SyHKtkkvb1" aria-label="复制安全码" title="复制安全码">复制</button>
+            </div>
+        </header>
+
+        <!-- 滚动公告 -->
+        <div class="notice">
+            <span class="notice-tag"><svg class="icon"><use href="#i-bell" /></svg>公告</span>
+            <div class="notice-viewport">
+                <div class="notice-track">
+                    <div class="notice-half">
+                        <span class="notice-item">欢迎来到金鼎娱乐 · 房间号 604068</span>
+                        <span class="notice-item">请认准本页官方入口，谨防仿冒域名</span>
+                    </div>
+                    <div class="notice-half" aria-hidden="true">
+                        <span class="notice-item">欢迎来到金鼎娱乐 · 房间号 604068</span>
+                        <span class="notice-item">请认准本页官方入口，谨防仿冒域名</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sec-head reveal">
+            <h2>官方下载通道 ✿ 房间号 604068</h2>
+        </div>
+
+        <div class="nav-container">
+            <a href="http://47.76.64.77:3389/ank" class="dl-bar reveal" style="--d:.04s">
+                <svg class="icon dl-bar-icon"><use href="#i-download" /></svg>
+                <span class="dl-bar-text">下载 APP</span>
+                <svg class="icon dl-bar-arrow"><use href="#i-chevron" /></svg>
+            </a>
+        </div>
+
+        <footer>
+            <div class="foot-line"><span class="mark"></span></div>
+            <p>© 2026 金鼎娱乐</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
     <script>
-        const showContentLinks = document.querySelectorAll('[id^="apppg"]');
-        const anzhuo = document.querySelectorAll('[id^="anzhuo"]');
-        const dialog = document.getElementById('dialog');
-        const dialogAn = document.getElementById('dialogAn');
-        const dialogCenter = dialog;
-        const dialogCentera = dialogAn;
-        showContentLinks.forEach(showContentLink => {
-            showContentLink.addEventListener('click', function(event) {
-                event.stopPropagation();
-                dialog.style.display = 'block';
+        (function () {
+            'use strict';
+
+            var $ = function (s, r) { return (r || document).querySelector(s); };
+            var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+            /* ---------- 提示 ---------- */
+            var toastEl = $('#toast'), toastTimer = null;
+            function toast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
+            }
+
+            /* ---------- 主题 ---------- */
+            $('#themeBtn').addEventListener('click', function () {
+                var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+                document.documentElement.dataset.theme = next;
+                try { localStorage.setItem('mrjlb_theme', next); } catch (e) { }
+                var meta = $('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', next === 'light' ? '#f7f3ea' : '#08080b');
+                toast(next === 'light' ? '已切换为日间模式' : '已切换为夜间模式');
             });
-        });
 
-        anzhuo.forEach(showContentLink => {
-            showContentLink.addEventListener('click', function(event) {
-                event.stopPropagation();
-                dialogAn.style.display = 'block';
+            /* ---------- 时钟 ---------- */
+            var clock = $('#clock');
+            (function tick() {
+                var d = new Date();
+                var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+                clock.textContent = p(d.getHours()) + ':' + p(d.getMinutes());
+                setTimeout(tick, 15000);
+            })();
+
+            /* ---------- 复制 ---------- */
+            function copyText(text) {
+                if (navigator.clipboard && window.isSecureContext) {
+                    return navigator.clipboard.writeText(text);
+                }
+                return new Promise(function (res, rej) {
+                    var ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy') ? res() : rej();
+                    } catch (e) {
+                        rej(e);
+                    } finally {
+                        document.body.removeChild(ta);
+                    }
+                });
+            }
+
+            $$('.room-copy').forEach(function (btn) {
+                var label = btn.textContent.trim();
+                var timer = null;
+                function flash(text) {
+                    btn.textContent = text;
+                    clearTimeout(timer);
+                    timer = setTimeout(function () { btn.textContent = label; }, 1400);
+                }
+                btn.addEventListener('click', function () {
+                    var val = this.getAttribute('data-copy');
+                    copyText(val).then(function () {
+                        flash('已复制');
+                        toast('已复制：' + val);
+                    }).catch(function () {
+                        toast('请长按手动复制：' + val);
+                    });
+                });
             });
-        });
 
-        document.addEventListener('click', function() {
-            dialog.style.display = 'none';
-            dialogAn.style.display = 'none';
+            /* ---------- 开场动画：字逐个坠落 → 爆开 → 闪白 → 放大 ---------- */
+            var intro = $('#intro');
 
-        });
+            var introPlayed = false;
+
+            function startReveal() {
+                var revealEls = $$('.reveal');
+                if ('IntersectionObserver' in window) {
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (en) {
+                            if (!en.isIntersecting) return;
+                            en.target.classList.add('in');
+                            io.unobserve(en.target);
+                        });
+                    }, { threshold: .12 });
+                    revealEls.forEach(function (el) { io.observe(el); });
+                } else {
+                    revealEls.forEach(function (el) { el.classList.add('in'); });
+                }
+            }
+
+            function finishIntro() {
+                if (introPlayed) return;
+                introPlayed = true;
+                intro.classList.add('done');
+                document.documentElement.classList.add('entered');
+                document.documentElement.classList.remove('intro-lock');
+                startReveal();
+            }
+
+            if (intro) {
+                /* ---- 粒子 ---- */
+                var canvas = intro.querySelector('.intro-fx');
+                var c2 = canvas.getContext('2d');
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                var W = 0, H = 0, ps = [], raf = 0, lastTs = 0;
+
+                function size() {
+                    W = canvas.clientWidth || window.innerWidth;
+                    H = canvas.clientHeight || window.innerHeight;
+                    canvas.width = Math.round(W * dpr);
+                    canvas.height = Math.round(H * dpr);
+                    c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                size();
+                window.addEventListener('resize', size);
+
+                var COLORS = ['#fffaf0', '#f7e3a8', '#d9b467', '#a67c2e', '#ffeec2'];
+
+                function burst(x, y, n, sp, life) {
+                    for (var i = 0; i < n; i++) {
+                        var a = Math.random() * Math.PI * 2;
+                        var v = sp * (.35 + Math.random());
+                        ps.push({
+                            x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+                            t: 0, max: life * (.6 + Math.random() * .7),
+                            s: 2 * (.5 + Math.random()),
+                            color: COLORS[Math.floor(Math.random() * COLORS.length)]
+                        });
+                    }
+                    if (!raf) { lastTs = 0; raf = requestAnimationFrame(frame); }
+                }
+
+                function frame(ts) {
+                    var dt = Math.min(34, ts - (lastTs || ts)) / 16.7;
+                    lastTs = ts;
+                    c2.clearRect(0, 0, W, H);
+                    c2.globalCompositeOperation = 'lighter';
+                    for (var i = ps.length - 1; i >= 0; i--) {
+                        var p = ps[i];
+                        p.t += dt * 16.7;
+                        p.vy += .12 * dt;
+                        p.vx *= .985; p.vy *= .985;
+                        p.x += p.vx * dt; p.y += p.vy * dt;
+                        if (p.t > p.max * 2.2) { ps.splice(i, 1); continue; }
+                        c2.globalAlpha = Math.max(0, 1 - p.t / p.max);
+                        c2.fillStyle = p.color;
+                        c2.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+                    }
+                    c2.globalAlpha = 1;
+                    raf = ps.length ? requestAnimationFrame(frame) : 0;
+                }
+
+                /* ---- 坠落 ---- */
+                var flashEl = intro.querySelector('.intro-flash');
+                var gs = $$('.intro-g', intro);
+                var landed = 0, t0 = 0;
+
+                function drop(ts) {
+                    if (!t0) t0 = ts;
+                    var el = ts - t0;
+                    gs.forEach(function (g, i) {
+                        if (g._done) return;
+                        var lt = el - g._d;
+                        if (lt < 0) return;
+                        var p = Math.min(1, lt / 400);
+                        var e = p * p;
+                        var y = -window.innerHeight * .66 * (1 - e);
+                        g.style.opacity = '1';
+                        g.style.transform = 'translateY(' + y.toFixed(1) + 'px) scale(' + (1 + .08 * (1 - p)).toFixed(3) + ')';
+                        if (p >= 1) {
+                            g._done = true;
+                            landed++;
+                            g.style.transform = 'none';
+                            var r = g.getBoundingClientRect();
+                            burst(r.left + r.width / 2, r.top + r.height * .62, 24, 300, 540);
+                            if (landed === gs.length) {
+                                setTimeout(function () {
+                                    flashEl.classList.add('on');
+                                }, 80);
+                            }
+                        }
+                    });
+                    if (landed < gs.length) requestAnimationFrame(drop);
+                }
+
+                var started = false;
+
+                function begin() {
+                    if (started) return;
+                    started = true;
+                    t0 = 0;
+                    gs.forEach(function (g, i) {
+                        g._d = 110 + i * 110 + Math.random() * 50;
+                        g._done = false;
+                        g.style.opacity = '0';
+                        g.style.transform = '';
+                    });
+                    requestAnimationFrame(drop);
+                    setTimeout(finishIntro, 3400);
+                    setTimeout(finishIntro, 6000);
+                }
+
+                begin();
+
+            } else {
+                startReveal();
+                document.documentElement.classList.remove('intro-lock');
+            }
+
+            /* ---------- 电脑端继续浏览 ---------- */
+            $('#forceMobile').addEventListener('click', function () {
+                document.documentElement.classList.add('force-mobile');
+                toast('已切换为手机版布局');
+            });
+        })();
     </script>
-   <style>
-    /* 基础样式重置 */
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-    }
-
-    body {
-        min-height: 100vh;
-        background: url('') no-repeat center center fixed;
-        background-size: cover;
-        position: relative;
-        overflow: hidden;
-        font-family: Arial, "Microsoft Yahei", sans-serif;
-    }
-
-    /* 右上角链接容器 */
-    .top-links {
-        position: absolute;
-        top: 3%;
-        right: 3%;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-        max-width: 40%;
-    }
-
-    /* 右下角客服链接 - 已修改为固定定位并垂直居中 */
-    .bottom-link {
-        position: fixed;
-        top: 50%;
-        right: 20px;
-        transform: translateY(-50%);
-        animation: float 2s ease-in-out infinite;
-        z-index: 1000; /* 确保图标在所有元素上方 */
-    }
-
-    /* 图片链接通用样式 */
-    .image-link {
-        display: block;
-        transition: all 0.3s ease;
-        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-    }
-
-    .image-link img {
-        width: 150px;
-        height: auto;
-        border-radius: 8px;
-    }
-
-    /* 悬停效果 */
-    .image-link:hover {
-        transform: scale(1.1); /* 修正缩放值，避免过大 */
-        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
-    }
-
-    /* 浮动动画 */
-    @keyframes float {
-        0%, 100% {
-            transform: translateY(-50%) translateY(0);
-        }
-        50% {
-            transform: translateY(-50%) translateY(-10px);
-        }
-    }
-
-    /* 手机端适配 */
-    @media (max-width: 768px) {
-        .top-links {
-            gap: 10px;
-            max-width: 60%;
-        }
-        .bottom-link {
-            right: 10px;
-        }
-        .bottom-link img {
-            width: 100px !important;
-        }
-    }
-
-    @media (min-width: 1200px) {
-        .top-links {
-            gap: 20px;
-        }
-    }
-</style>
-    <script src="./skin/jquery-2.1.1.min.js"></script>
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"93b76891fde991b3","version":"2025.4.0-1-g37f21b1","r":1,"token":"5a58923ea5924829b6a8f22fe963063a","serverTiming":{"name":{"cfExtPri":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}}}'
-        crossorigin="anonymous"></script>
-    <!-- 右下角客服链接 -->
-    <a href="https://tawk.to/chat/68cf125964b9ae19220bba32/1j5kdvcdm" class="image-link bottom-link" target="_blank">
-            <img src="./images/kefu.png" alt="在线客服！" style="width: 150px;">
-        </a>
-</body>
-
 </body>
 
 </html>
